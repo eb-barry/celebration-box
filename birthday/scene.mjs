@@ -1,4 +1,5 @@
 import { createBlowMeter } from "./blow-meter.mjs";
+import { lyricAt } from "./lyrics.mjs";
 
 const IMAGE = { w: 768, h: 1376 };
 const SMOKE_MS = 5000;
@@ -28,6 +29,7 @@ const startBtn = document.querySelector("#start");
 const againBtn = document.querySelector("#again");
 const flameHit = document.querySelector("#flame-hit");
 const primary = document.querySelector("#primary");
+const lyricEl = document.querySelector("#lyric");
 const secondary = document.querySelector("#secondary");
 const debugEl = document.querySelector("#debug");
 const audio = document.querySelector("#song");
@@ -128,6 +130,12 @@ let flameHome = null;
 
 const timeBuf = new Uint8Array(2048);
 const freqBuf = new Uint8Array(1024);
+
+function renderLyric() {
+  const line = phase === "playing" ? lyricAt(audio.currentTime) : "";
+  lyricEl.hidden = !line;
+  if (lyricEl.textContent !== line) lyricEl.textContent = line;
+}
 
 function setCaption(main, sub) {
   const key = `${main}\n${sub}`;
@@ -376,6 +384,7 @@ function nudgeMic() {
 function showWish() {
   phase = "wish";
   blows = 0;
+  renderLyric();
   meter.arm(performance.now());
   requestMic();
   wishCopy();
@@ -548,11 +557,13 @@ function begin() {
   setCaption("", "");
   jumpTo = Number.isFinite(rehearseFrom) && rehearseFrom > 0 ? rehearseFrom : 0;
   applySeek();
+  renderLyric();
   armSong();
   audio.play().then(applySeek).catch(() => {
     phase = "idle";
     startBtn.hidden = false;
     stopMic();
+    renderLyric();
     setCaption("請再點一下", "聲音還沒有開始");
   });
   primeMic();
@@ -573,8 +584,10 @@ function relight() {
   jumpTo = 0;
   stopMic();
   audio.currentTime = 0;
+  renderLyric();
   armSong();
   audio.play().catch(() => {
+    renderLyric();
     setCaption("請再點一下", "聲音還沒有開始");
   });
   micState = micOff ? "off" : "pending";
@@ -595,7 +608,12 @@ startBtn.addEventListener("click", () => {
 againBtn.addEventListener("click", relight);
 
 audio.addEventListener("loadedmetadata", applySeek);
-audio.addEventListener("playing", applySeek);
+audio.addEventListener("playing", () => {
+  applySeek();
+  renderLyric();
+});
+audio.addEventListener("seeked", renderLyric);
+audio.addEventListener("timeupdate", renderLyric);
 audio.addEventListener("ended", () => {
   if (phase === "playing") showWish();
 });
