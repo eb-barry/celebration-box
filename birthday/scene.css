@@ -283,6 +283,26 @@ button {
   animation: none;
 }
 
+.lyric {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 1.35rem 1.15rem calc(0.7rem + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(12, 8, 6, 0.84) 0%, rgba(12, 8, 6, 0.5) 58%, transparent 100%);
+  color: #fffaf2;
+  font-family: inherit;
+  font-size: clamp(1.05rem, 4.2vw, 1.4rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
 .caption {
   position: absolute;
   z-index: 4;
